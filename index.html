@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M. Raffi Barzally — Portfolio</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/feather-icons"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* ── Custom cursor — desktop only ── */
+    @media (pointer: fine) {
+      body { cursor: none; }
+      .cursor { display: block; }
+    }
+
+    .cursor {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #e5e5e5;
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease;
+      z-index: 9999;
+    }
+    .cursor-grow { transform: translate(-50%, -50%) scale(2); }
+
+    /* ── Glow card ── */
+    .glow { box-shadow: 0 0 40px rgba(255,255,255,0.05); }
+
+    /* ── Nav links ── */
+    nav a {
+      color: #e5e5e5;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+      text-decoration: none;
+    }
+    nav a:hover, nav a:active { opacity: 1; }
+
+    /* ── Mobile menu ── */
+    #mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 0;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: rgba(17,17,17,0.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding: 8px 0;
+    }
+    #mobile-menu.open { display: flex; }
+    #mobile-menu a {
+      padding: 14px 28px;
+      font-size: 0.95rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    #mobile-menu a:last-child { border-bottom: none; }
+
+    /* ── Hamburger ── */
+    #hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+    #hamburger span {
+      display: block;
+      height: 2px;
+      background: #e5e5e5;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+    #hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    #hamburger.open span:nth-child(2) { opacity: 0; }
+    #hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    @media (max-width: 767px) {
+      #hamburger { display: flex; }
+      #desktop-nav { display: none; }
+    }
+
+    /* ── Section fade-in ── */
+    .fade-section { opacity: 0; }
+
+    /* ── Project cards ── */
+    .card { transition: background 0.2s, transform 0.2s; }
+    @media (hover: hover) {
+      .card:hover { transform: translateY(-3px); }
+    }
+
+    /* ── Lightbox ── */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #lightbox.active { display: flex; }
+
+    #lightbox-content {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #lightbox-content img {
+      max-width: min(85vw, 700px);
+      border-radius: 12px;
+      object-fit: contain;
+      box-shadow: 0 0 80px rgba(0,0,0,0.8);
+      display: block;
+    }
+
+    #lightbox-close {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-size: 2rem;
+      color: #e5e5e5;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      opacity: 0.8;
+      transition: opacity 0.2s, background 0.2s;
+      cursor: pointer;
+    }
+    #lightbox-close:hover { opacity: 1; background: rgba(255,255,255,0.2); }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#0a0a0a] via-[#111111] to-[#1a1a1a] text-[#e5e5e5] overflow-x-hidden">
+
+  <!-- ── NAV ── -->
+  <nav class="fixed w-full bg-[#111]/70 backdrop-blur border-b border-white/5 z-50">
+    <div class="flex justify-between items-center px-6 md:px-8 py-4">
+      <h1 class="text-lg md:text-xl font-bold tracking-wide">Portofolio</h1>
+
+      <!-- Desktop nav -->
+      <div id="desktop-nav" class="flex gap-6 text-sm">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#tools">Tools</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </div>
+
+      <!-- Hamburger -->
+      <button id="hamburger" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <!-- Mobile dropdown -->
+    <div id="mobile-menu">
+      <a href="#about"    onclick="closeMenu()">About</a>
+      <a href="#skills"   onclick="closeMenu()">Skills</a>
+      <a href="#tools"    onclick="closeMenu()">Tools</a>
+      <a href="#projects" onclick="closeMenu()">Projects</a>
+      <a href="#contact"  onclick="closeMenu()">Contact</a>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="h-screen flex flex-col justify-center items-center text-center px-6">
+    <h1 id="heroText" class="text-3xl sm:text-5xl md:text-6xl font-extrabold mb-4 opacity-0 leading-tight">
+      Hai, saya<br class="sm:hidden"> M. Raffi Barzally
+    </h1>
+    <p id="heroSub" class="text-gray-400 opacity-0 mb-6 text-base sm:text-lg">
+      Frontend / Backend Developer <span class="text-gray-600">(Mostly frontend)</span>
+    </p>
+  </section>
+
+  <!-- ── ABOUT ── -->
+  <section id="about" class="fade-section py-16 md:py-20 px-5 md:px-8 max-w-5xl mx-auto w-full">
+    <h2 class="text-3xl md:text-4xl font-bold mb-8 text-center">About</h2>
+
+    <div class="bg-white/5 border border-white/10 rounded-2xl p-6 md:p-10 glow space-y-6">
+      <p class="text-gray-300 leading-relaxed text-sm md:text-base text-justify">
+        Saya siswa kelas XI di SMK Taruna Bhakti, jurusan RPL. Awalnya ingin masuk DKV,
+        tapi akhirnya fokus ke frontend. Sekarang lebih sering ngulik UI yang rapi dan enak dipakai.
+      </p>
+
+      <div class="grid grid-cols-3 gap-3 md:gap-6 text-center">
+        <div class="bg-white/5 border border-white/10 p-4 md:p-5 rounded-xl">
+          <p class="text-xl md:text-2xl font-bold">1+</p>
+          <p class="text-gray-400 text-xs md:text-sm mt-1">Tahun</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 p-4 md:p-5 rounded-xl">
+          <p class="text-xl md:text-2xl font-bold">Web</p>
+          <p class="text-gray-400 text-xs md:text-sm mt-1">Dev</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 p-4 md:p-5 rounded-xl">
+          <p class="text-xl md:text-2xl font-bold">Next</p>
+          <p class="text-gray-400 text-xs md:text-sm mt-1">Node.js</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SKILLS ── -->
+  <section id="skills" class="fade-section py-16 md:py-20 px-5 md:px-8 max-w-5xl mx-auto w-full">
+    <h2 class="text-3xl md:text-4xl font-bold mb-8 text-center">Skills</h2>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 text-center">
+      <div class="p-5 md:p-6 bg-white/10 border border-white/20 rounded-xl flex flex-col items-center gap-3">
+        <i data-feather="code"></i>
+        <p class="text-sm md:text-base">HTML</p>
+      </div>
+      <div class="p-5 md:p-6 bg-white/10 border border-white/20 rounded-xl flex flex-col items-center gap-3">
+        <i data-feather="layout"></i>
+        <p class="text-sm md:text-base">CSS</p>
+      </div>
+      <div class="p-5 md:p-6 bg-white/10 border border-white/20 rounded-xl flex flex-col items-center gap-3">
+        <i data-feather="cpu"></i>
+        <p class="text-sm md:text-base">JavaScript</p>
+      </div>
+      <div class="p-5 md:p-6 bg-white/10 border border-white/20 rounded-xl flex flex-col items-center gap-3">
+        <i data-feather="box"></i>
+        <p class="text-sm md:text-base">Next.js</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TOOLS ── -->
+  <section id="tools" class="fade-section py-16 md:py-20 px-5 md:px-8 max-w-5xl mx-auto w-full">
+    <h2 class="text-3xl md:text-4xl font-bold mb-8 text-center">Tools</h2>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 text-center">
+      <div class="p-5 md:p-6 bg-white/5 border border-white/10 rounded-2xl glow flex flex-col items-center gap-3">
+        <i data-feather="database"></i>
+        <p class="text-sm md:text-base">MySQL</p>
+      </div>
+      <div class="p-5 md:p-6 bg-white/5 border border-white/10 rounded-2xl glow flex flex-col items-center gap-3">
+        <i data-feather="server"></i>
+        <p class="text-sm md:text-base">Supabase</p>
+      </div>
+      <div class="p-5 md:p-6 bg-white/5 border border-white/10 rounded-2xl glow flex flex-col items-center gap-3">
+        <i data-feather="figma"></i>
+        <p class="text-sm md:text-base">Figma</p>
+      </div>
+      <div class="p-5 md:p-6 bg-white/5 border border-white/10 rounded-2xl glow flex flex-col items-center gap-3">
+        <i data-feather="terminal"></i>
+        <p class="text-sm md:text-base">Node.js</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PROJECTS ── -->
+  <section id="projects" class="fade-section py-16 md:py-20 px-5 md:px-8 max-w-5xl mx-auto w-full">
+    <h2 class="text-3xl md:text-4xl font-bold mb-8 text-center">Projects</h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 md:gap-8">
+
+      <!-- Project 1 — Figma -->
+      <a href="https://www.figma.com/design/kF1dcldFtZnjNNHp0pvYMJ/Untitled?node-id=0-1&t=iw31XDdEvNjzlkov-1"
+         target="_blank"
+         class="card block bg-white/5 p-5 md:p-6 rounded-xl border border-white/10 active:bg-white/10">
+        <div class="text-xs text-gray-500 uppercase tracking-widest mb-2">Figma Design</div>
+        <div class="text-base md:text-lg font-semibold mb-1">UI Design Project</div>
+        <div class="flex items-center gap-1 text-sm text-gray-500 mt-3">
+          <i data-feather="external-link" class="w-4 h-4"></i>
+          Klik untuk buka desain
+        </div>
+      </a>
+
+      <!-- Project 2 — Image Popup -->
+      <div
+        class="card bg-white/5 p-5 md:p-6 rounded-xl border border-white/10 active:bg-white/10 select-none"
+        onclick="openLightbox(['img/WhatsApp Image 2024-01-01 at 12.00.00.jpeg', 'img/WhatsApp Image 2026-04-22 at 22.50.34 (1).jpeg'])"
+        style="cursor: pointer;"
+      >
+        <div class="text-xs text-gray-500 uppercase tracking-widest mb-2">Project</div>
+        <div class="text-base md:text-lg font-semibold mb-1">Project 2</div>
+        <div class="mt-3 grid grid-cols-2 gap-2 mb-3">
+          <img
+            src="img/WhatsApp Image 2024-01-01 at 12.00.00.jpeg"
+            class="rounded-lg w-full h-20 object-cover opacity-80"
+            alt="Preview 1"
+          >
+          <img
+            src="img/WhatsApp Image 2026-04-22 at 22.50.34 (1).jpeg"
+            class="rounded-lg w-full h-20 object-cover opacity-80"
+            alt="Preview 2"
+          >
+        </div>
+        <div class="flex items-center gap-1 text-sm text-gray-500">
+          <i data-feather="zoom-in" class="w-4 h-4"></i>
+          Tap untuk lihat gambar
+        </div>
+      </div>
+
+      <!-- Project 3 — Lewis Hamilton Tribute -->
+      <a href="https://skyciell.github.io/Tribute-Lewis-Hamilton/"
+         target="_blank"
+         class="card block bg-white/5 p-5 md:p-6 rounded-xl border border-white/10 active:bg-white/10 overflow-hidden relative">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 to-red-400 rounded-t-xl"></div>
+        <div class="text-xs text-gray-500 uppercase tracking-widest mb-2 mt-1">Web Project</div>
+        <div class="text-base md:text-lg font-semibold mb-1">Lewis Hamilton Tribute</div>
+        <div class="text-sm text-gray-400 mb-4 leading-relaxed">
+          Tribute page untuk Lewis Hamilton — timeline karir, stats, galeri foto, dan era barunya bersama Ferrari 2025.
+        </div>
+        <div class="flex items-center gap-2 text-xs text-gray-500 flex-wrap">
+          <span class="px-2 py-1 bg-white/5 rounded-full border border-white/10">TailwindCSS</span>
+          <span class="px-2 py-1 bg-white/5 rounded-full border border-white/10">HTML</span>
+          <span class="px-2 py-1 bg-white/5 rounded-full border border-white/10">JS</span>
+        </div>
+        <div class="flex items-center gap-1 text-sm text-gray-500 mt-4">
+          <i data-feather="external-link" class="w-4 h-4"></i>
+          Klik untuk buka project
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ── CONTACT ── -->
+  <section id="contact" class="fade-section py-16 md:py-20 px-5 md:px-8 text-center">
+    <h2 class="text-3xl md:text-4xl font-bold mb-8">Contact</h2>
+
+    <a href="mailto:raffi.barzally@gmail.com"
+       class="inline-flex items-center gap-2 text-gray-400 hover:text-white transition mb-8 text-sm md:text-base">
+      <i data-feather="mail"></i>
+      raffi.barzally@gmail.com
+    </a>
+
+    <div class="flex justify-center gap-3 md:gap-4 mt-4">
+      <a href="https://github.com/SkyCiell" target="_blank"
+         class="card flex items-center gap-2 px-4 md:px-5 py-2.5 bg-white/5 border border-white/10 rounded-xl active:bg-white/10 text-sm">
+        <i data-feather="github"></i>
+        GitHub
+      </a>
+      <a href="https://www.instagram.com/piraapiiii/?hl=en" target="_blank"
+         class="card flex items-center gap-2 px-4 md:px-5 py-2.5 bg-white/5 border border-white/10 rounded-xl active:bg-white/10 text-sm">
+        <i data-feather="instagram"></i>
+        Instagram
+      </a>
+    </div>
+  </section>
+
+  <!-- ── LIGHTBOX ── -->
+  <div id="lightbox" onclick="closeLightbox()">
+    <button id="lightbox-close" onclick="closeLightbox()">×</button>
+    <div id="lightbox-content" onclick="event.stopPropagation()">
+      <!-- images injected by JS -->
+    </div>
+  </div>
+
+  <!-- ── Custom Cursor (desktop only) ── -->
+  <div class="cursor" id="cursor"></div>
+
+  <script src="https://unpkg.com/motion@10.16.4/dist/motion.umd.js"></script>
+  <script>
+    feather.replace()
+
+    const { animate } = Motion
+
+    // ── Hero animation ──
+    animate("#heroText", { opacity: [0, 1], y: [50, 0] }, { duration: 1 })
+    animate("#heroSub",  { opacity: [0, 1], y: [30, 0] }, { delay: 0.3, duration: 0.8 })
+
+    // ── Scroll fade-in ──
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animate(entry.target, { opacity: [0, 1], y: [50, 0] }, { duration: 0.8 })
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.1 })
+
+    document.querySelectorAll(".fade-section").forEach(sec => observer.observe(sec))
+
+    // ── Custom cursor (desktop only) ──
+    const cursor = document.getElementById("cursor")
+    const isTouch = window.matchMedia("(pointer: coarse)").matches
+
+    if (!isTouch) {
+      document.addEventListener("mousemove", e => {
+        cursor.style.top  = e.clientY + "px"
+        cursor.style.left = e.clientX + "px"
+
+        const x = (e.clientX / window.innerWidth  - 0.5) * 20
+        const y = (e.clientY / window.innerHeight - 0.5) * 20
+        document.getElementById("heroText").style.transform = `translate(${x}px, ${y}px)`
+      })
+
+      document.querySelectorAll("a, .card, button").forEach(el => {
+        el.addEventListener("mouseenter", () => cursor.classList.add("cursor-grow"))
+        el.addEventListener("mouseleave", () => cursor.classList.remove("cursor-grow"))
+      })
+    }
+
+    // ── Hamburger menu ──
+    const hamburger = document.getElementById("hamburger")
+    const mobileMenu = document.getElementById("mobile-menu")
+
+    hamburger.addEventListener("click", () => {
+      hamburger.classList.toggle("open")
+      mobileMenu.classList.toggle("open")
+    })
+
+    function closeMenu() {
+      hamburger.classList.remove("open")
+      mobileMenu.classList.remove("open")
+    }
+
+    // ── Lightbox ──
+    function openLightbox(images) {
+      const content = document.getElementById("lightbox-content")
+      content.innerHTML = ""
+
+      const srcs = Array.isArray(images) ? images : [images]
+      srcs.forEach(src => {
+        const img = document.createElement("img")
+        img.src = src
+        img.alt = "Project Image"
+        content.appendChild(img)
+      })
+
+      document.getElementById("lightbox").classList.add("active")
+      document.body.style.overflow = "hidden"
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("active")
+      document.getElementById("lightbox-content").innerHTML = ""
+      document.body.style.overflow = ""
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeLightbox()
+    })
+  </script>
+
+</body>
+</html>
